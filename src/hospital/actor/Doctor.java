@@ -52,8 +52,7 @@ public class Doctor extends Thread {
                 break;
             }
 
-            log("Doctor " + doctorId + " received a patient.");
-
+            log("Doctor " + doctorId + " is assigned to " + patient + ".");
             boolean roomAcquired = false;
 
             try {
@@ -94,14 +93,13 @@ public class Doctor extends Thread {
                 log("Doctor " + doctorId
                         + " finished treating the patient.");
                 patient.completeTreatment();
+                completedPatients.release();
 
                 log("Doctor " + doctorId + " is available again.");
 
                 log("The patient treated by Doctor "
                         + doctorId + " has left.");
 
-                // Tell Hospital that one patient completed treatment
-                completedPatients.release();
 
             } catch (InterruptedException e) {
 
