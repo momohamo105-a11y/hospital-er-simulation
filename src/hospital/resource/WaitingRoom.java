@@ -1,5 +1,6 @@
 package hospital.resource;
 import hospital.sync.Semaphore;
+import hospital.actor.patient;
 
 import java.util.LinkedList;
 import java.util.Queue;
