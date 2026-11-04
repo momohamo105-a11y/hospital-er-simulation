@@ -9,7 +9,7 @@ import java.util.Queue;
 public class WaitingRoom {
     
     //the capacity-limited queue
-    private final Queue<Patient> seats;
+    private final Queue<Patient> seat;
     
     // semaphores
     private final Semaphore fullSlots;
@@ -19,13 +19,13 @@ public class WaitingRoom {
     
     public WaitingRoom(int c) {
         
-        this.seats  = new LinkedList<>();
+        this.seat  = new LinkedList<>();
         
         this.emptySlots = new Semaphore(c);
         this.fullSlots = new Semaphore(0);  
-        this.fullSlots = new Semaphore(1);
-    }
-    
+        this.mutx = new Semaphore(1);  
+        }
+        
     
     // add a patient when a seat is available; otherwise wait outside
     public void enter(Patient p) throws InterruptedException {

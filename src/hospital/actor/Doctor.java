@@ -1,35 +1,32 @@
 
 package hospital.actor;
-
 import hospital.sync.Semaphore;
 import hospital.resource.WaitingRoom;
 import hospital.resource.TreatmentRooms;
 import java.util.concurrent.ThreadLocalRandom;
-
+import java.util.function.Consumer;
+import java.util.Objects;
 public class Doctor extends Thread {
 
     private int doctorId;
     private WaitingRoom waitingRoom;
     private TreatmentRooms treatmentRooms;
     private Semaphore completedPatients;
-
+    private final Consumer<String> logger;
     private static final int MIN_TREATMENT_TIME = 1000;
     private static final int MAX_TREATMENT_TIME = 5000;
 
     public Doctor(int doctorId, WaitingRoom waitingRoom,
             TreatmentRooms treatmentRooms,
-            Semaphore completedPatients) {
+            Semaphore completedPatients, Consumer<String> logger) {
 
         this.doctorId = doctorId;
         this.waitingRoom = waitingRoom;
         this.treatmentRooms = treatmentRooms;
         this.completedPatients = completedPatients;
+        this.logger = Objects.requireNonNull(logger);
     }
 
-    // this prevents overlapping of messages from different doctors
-    private static synchronized void log(String message) {
-        System.out.println(message);
-    }
 
     @Override
     public void run() {
@@ -48,11 +45,11 @@ public class Doctor extends Thread {
 
             // Stop if the hospital is shutting down
             if (patient == Patient.POISON_PILL) {
-                log("Doctor " + doctorId + " is leaving.");
+                logger.accept("Doctor " + doctorId + " is leaving.");
                 break;
             }
 
-            log("Doctor " + doctorId + " is assigned to " + patient + ".");
+            logger.accept("Doctor " + doctorId + " is assigned to " + patient + ".");
             boolean roomAcquired = false;
 
             try {
@@ -62,10 +59,10 @@ public class Doctor extends Thread {
 
                 if (!roomAcquired) {
 
-                    log("Doctor " + doctorId
+                    logger.accept("Doctor " + doctorId
                             + " could not get a treatment room.");
 
-                    log("Doctor " + doctorId
+                    logger.accept("Doctor " + doctorId
                             + " is returning the patient to the waiting room.");
 
                     waitingRoom.returnPatient(patient);
@@ -73,10 +70,10 @@ public class Doctor extends Thread {
                     continue;
                 }
 
-                log("Doctor " + doctorId
+                logger.accept("Doctor " + doctorId
                         + " acquired a treatment room.");
 
-                log("Doctor " + doctorId
+                logger.accept("Doctor " + doctorId
                         + " started treating the patient.");
 
                 // Generate a random treatment duration
@@ -90,14 +87,14 @@ public class Doctor extends Thread {
                 treatmentRooms.release();
                 roomAcquired = false;
 
-                log("Doctor " + doctorId
+                logger.accept("Doctor " + doctorId
                         + " finished treating the patient.");
                 patient.completeTreatment();
                 completedPatients.release();
 
-                log("Doctor " + doctorId + " is available again.");
+                logger.accept("Doctor " + doctorId + " is available again.");
 
-                log("The patient treated by Doctor "
+                logger.accept("The patient treated by Doctor "
                         + doctorId + " has left.");
 
 

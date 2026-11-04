@@ -1,10 +1,34 @@
-package hospital;
+    package hospital;
+    import java.util.Scanner;
 
-/** Application entry point for the emergency room simulation. */
-public final class Main {
-    private Main() { }
+    public class Main {
+        public static void main(String[] args) throws InterruptedException{
 
-    public static void main(String[] args) {
-        // TODO: Read the simulation settings and start the hospital.
+            Scanner input = new Scanner(System.in);
+
+            System.out.print("Enter waiting room capacity: ");
+                int capacity = input.nextInt();
+                while (capacity <= 0) {
+            System.out.print("Capacity must be positive. Enter again: ");
+            capacity = input.nextInt();
+        }
+
+            System.out.print("Enter number of doctors: ");
+                int doctorCount = input.nextInt();
+            while (doctorCount <= 0) {
+        System.out.print(" number of doctors must be positive. Enter again: ");
+        doctorCount = input.nextInt();
     }
-}
+
+            System.out.print("Enter number of patients: ");
+                int patientCount = input.nextInt();
+            while (patientCount  <= 0) {
+        System.out.print(" number of patiens must be positive. Enter again: ");
+        patientCount = input.nextInt();
+    }
+
+
+            input.close();
+        Hospital hospital=new Hospital(capacity,doctorCount,patientCount);
+    }
+    }
