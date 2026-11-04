@@ -29,18 +29,34 @@ public class WaitingRoom {
     
     // add a patient when a seat is available; otherwise wait outside
     public void enter(Patient p) throws InterruptedException {
-        
-        emptySlots.acquire();
-        
+        boolean hasSeat;
+
         mutx.acquire();
-        
         try {
-            seat.add(p);
+            hasSeat = emptySlots.tryAcquire(0);
+
+            if (hasSeat) {
+                seat.add(p);
+                p.onEnteredWaitingRoom();
+                fullSlots.release();
+                return;
+            }
+
+            p.onWaitingRoomFull();
+            p.onWaitingOutside();
         } finally {
             mutx.release();
         }
-        
-        fullSlots.release();
+
+        emptySlots.acquire();
+        mutx.acquire();
+        try {
+            seat.add(p);
+            p.onEnteredWaitingRoom();
+            fullSlots.release();
+        } finally {
+            mutx.release();
+        }
     }
     
     //  let a doctor take the next waiting patient
@@ -58,9 +74,12 @@ public class WaitingRoom {
             mutx.release();
         }
         
-        emptySlots.release();
-        
         return p;
+    }
+
+    // Mark the seat as free after the doctor receives the patient.
+    public void freeSeat() {
+        emptySlots.release();
     }
     
     // If the time runs out and the patient has not completed the treatment
