@@ -7,8 +7,6 @@ import java.util.Queue;
 
 public class WaitingRoom {
     
-    private final int capacity ;
-    
     //the capacity-limited queue
     private final queue<Patient> seats;
     
@@ -20,7 +18,6 @@ public class WaitingRoom {
     
     public WaitingRoom(int c) {
         
-        this.capacity = c;
         this.seats  = new LinkedList<>();
         
         this.emptySlots = new semaphore(c);
