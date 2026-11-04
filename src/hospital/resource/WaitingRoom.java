@@ -12,18 +12,18 @@ public class WaitingRoom {
     private final queue<Patient> seats;
     
     // semaphores
-    private final semaphore fullSlots;
-    private final semaphore mutx;
-    private final semaphore emptySlots;
+    private final Semaphore fullSlots;
+    private final Semaphore mutx;
+    private final Semaphore emptySlots;
     
     
     public WaitingRoom(int c) {
         
         this.seats  = new LinkedList<>();
         
-        this.emptySlots = new semaphore(c);
-        this.fullSlots = new semaphore(0);  
-        this.fullSlots = new semaphore(1);
+        this.emptySlots = new Semaphore(c);
+        this.fullSlots = new Semaphore(0);  
+        this.fullSlots = new Semaphore(1);
     }
     
     
