@@ -9,7 +9,7 @@ import java.util.Queue;
 public class WaitingRoom {
     
     //the capacity-limited queue
-    private final queue<Patient> seats;
+    private final Queue<Patient> seats;
     
     // semaphores
     private final Semaphore fullSlots;
