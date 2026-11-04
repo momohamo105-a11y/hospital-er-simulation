@@ -93,6 +93,7 @@ public class Doctor extends Thread {
 
                 log("Doctor " + doctorId
                         + " finished treating the patient.");
+                patient.completeTreatment();
 
                 log("Doctor " + doctorId + " is available again.");
 
