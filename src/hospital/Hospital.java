@@ -66,6 +66,13 @@ public class Hospital {
             patientThreads[i] = new Thread(patient);
         }
 
+        StringBuilder arrivalList = new StringBuilder("Patients arriving: ");
+        for (int i = 0; i < patientCount; i++) {
+            if (i > 0) arrivalList.append(" ");
+            arrivalList.append("P").append(i + 1);
+        }
+        log(arrivalList.toString());
+
         // Start all doctors.
         for (int i = 0; i < doctorCount; i++) {
             doctors[i].start();
@@ -74,6 +81,7 @@ public class Hospital {
         // Start all patients.
         for (int i = 0; i < patientCount; i++) {
             patientThreads[i].start();
+            Thread.sleep(20);
         }
 
         // Wait until all patients finish their treatment.

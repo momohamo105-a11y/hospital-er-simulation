@@ -34,29 +34,30 @@ public class WaitingRoom {
         mutx.acquire();
         try {
             hasSeat = emptySlots.tryAcquire(0);
-
             if (hasSeat) {
                 seat.add(p);
-                p.onEnteredWaitingRoom();
-                fullSlots.release();
-                return;
             }
-
-            p.onWaitingRoomFull();
-            p.onWaitingOutside();
         } finally {
             mutx.release();
         }
+
+        if (hasSeat) {
+            p.onEnteredWaitingRoom();
+            fullSlots.release();
+            return;
+        }
+
+        p.onWaitingOutside();
 
         emptySlots.acquire();
         mutx.acquire();
         try {
             seat.add(p);
-            p.onEnteredWaitingRoom();
-            fullSlots.release();
         } finally {
             mutx.release();
         }
+        p.onEnteredWaitingRoom();
+        fullSlots.release();
     }
     
     //  let a doctor take the next waiting patient

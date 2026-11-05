@@ -46,7 +46,6 @@ public class Doctor extends Thread {
             // Stop if the hospital is shutting down
             if (patient == Patient.POISON_PILL) {
                 waitingRoom.freeSeat();
-                logger.accept("Doctor " + doctorId + " is leaving.");
                 break;
             }
 
@@ -70,8 +69,8 @@ public class Doctor extends Thread {
                             + " is sending " + patient + " back to the waiting room.");
 
                     waitingRoom.returnPatient(patient);
-                    logger.accept("Doctor " + doctorId + " is now available.");
 
+                    Thread.sleep(ThreadLocalRandom.current().nextInt(50, 200));
                     continue;
                 }
 
@@ -98,7 +97,6 @@ public class Doctor extends Thread {
                 completedPatients.release();
 
                 logger.accept("Doctor " + doctorId + " is now available.");
-
                 logger.accept(patient + " left.");
 
 
