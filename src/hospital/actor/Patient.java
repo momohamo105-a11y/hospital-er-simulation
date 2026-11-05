@@ -60,6 +60,13 @@ public class Patient implements Runnable {
     }
 
     // Called by WaitingRoom when no seat is available.
+    public void onWaitingRoomFull() {
+        if (!poisonPill) {
+            logger.accept("The waiting room is full.");
+        }
+    }
+
+    // Called by WaitingRoom when no seat is available.
     public void onWaitingOutside() {
         if (!poisonPill) {
             logger.accept(this + " is waiting outside for an available seat.");

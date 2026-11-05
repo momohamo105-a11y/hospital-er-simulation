@@ -45,27 +45,32 @@ public class Doctor extends Thread {
 
             // Stop if the hospital is shutting down
             if (patient == Patient.POISON_PILL) {
+                waitingRoom.freeSeat();
                 logger.accept("Doctor " + doctorId + " is leaving.");
                 break;
             }
 
             logger.accept("Doctor " + doctorId + " is assigned to " + patient + ".");
+            waitingRoom.freeSeat();
             boolean roomAcquired = false;
 
             try {
 
                 // Try to get a treatment room for at most 3 seconds
+                logger.accept("Doctor " + doctorId
+                        + " is trying to acquire a treatment room.");
                 roomAcquired = treatmentRooms.tryAcquire(3000);
 
                 if (!roomAcquired) {
 
                     logger.accept("Doctor " + doctorId
-                            + " could not get a treatment room.");
+                            + " could not acquire a treatment room.");
 
                     logger.accept("Doctor " + doctorId
-                            + " is returning the patient to the waiting room.");
+                            + " is sending " + patient + " back to the waiting room.");
 
                     waitingRoom.returnPatient(patient);
+                    logger.accept("Doctor " + doctorId + " is now available.");
 
                     continue;
                 }
@@ -74,7 +79,7 @@ public class Doctor extends Thread {
                         + " acquired a treatment room.");
 
                 logger.accept("Doctor " + doctorId
-                        + " started treating the patient.");
+                        + " begins treating " + patient + ".");
 
                 // Generate a random treatment duration
                 int treatmentTime = ThreadLocalRandom.current()
@@ -83,19 +88,18 @@ public class Doctor extends Thread {
 
                 Thread.sleep(treatmentTime);
 
-                // Release the room after treatment
+                logger.accept("Doctor " + doctorId
+                        + " finished treating " + patient + ".");
+                logger.accept("Doctor " + doctorId
+                        + " released the treatment room.");
                 treatmentRooms.release();
                 roomAcquired = false;
-
-                logger.accept("Doctor " + doctorId
-                        + " finished treating the patient.");
                 patient.completeTreatment();
                 completedPatients.release();
 
-                logger.accept("Doctor " + doctorId + " is available again.");
+                logger.accept("Doctor " + doctorId + " is now available.");
 
-                logger.accept("The patient treated by Doctor "
-                        + doctorId + " has left.");
+                logger.accept(patient + " left.");
 
 
             } catch (InterruptedException e) {
